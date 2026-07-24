@@ -1,0 +1,105 @@
+1.Total Engagements = 
+SUM(vw_ExecutiveDashboard[TotalEngagements])
+
+2.Total Likes =
+SUM(vw_ExecutiveDashboard[TotalLikes])
+
+3.Total Comments =
+SUM(vw_ExecutiveDashboard[TotalComments])
+
+4.Total Retweets =
+SUM(vw_ExecutiveDashboard[TotalRetweets])
+
+5.Avg Engagement Score =
+AVERAGE(vw_ExecutiveDashboard[AvgEngagementScore])
+
+6.Engagement per Post =
+DIVIDE(
+    [Total Engagements],
+    SUM(vw_TimeSeries[TotalPosts]),
+    0
+)
+
+7. Engagement Today =
+CALCULATE(
+    [Total Engagements],
+    LASTDATE(DimDate[FullDate])
+)
+
+8.Engagement Yesterday =
+CALCULATE(
+    [Total Engagements],
+    DATEADD(DimDate[FullDate], -1, DAY)
+)
+
+9.Engagement Change % =
+DIVIDE(
+    [Engagement Today] - [Engagement Yesterday],
+    [Engagement Yesterday],
+    0
+)
+
+10.Engagement 7D Avg =
+CALCULATE(
+    [Total Engagements],
+    DATESINPERIOD(
+        DimDate[FullDate],
+        MAX(DimDate[FullDate]),
+        -7,
+        DAY
+    )
+)
+
+11.Engagement 30D Avg =
+CALCULATE(
+    [Total Engagements],
+    DATESINPERIOD(
+        DimDate[FullDate],
+        MAX(DimDate[FullDate]),
+        -30,
+        DAY
+    )
+)
+
+12.Engagement Rank =
+RANKX(
+    ALL(DimCurrency[Symbol]),
+    [Total Engagements],
+    ,
+    DESC,
+    Dense
+)
+
+13.Engagement Trend =
+IF(
+    [Engagement 7D Avg] > [Engagement 30D Avg],
+    "Up ▲",
+    "Down ▼"
+)
+
+14.Engagement by Platform =
+SUM(vw_SocialAnalytics[TotalEngagements])
+
+15.Platform Engagement Share % =
+DIVIDE(
+    [Engagement by Platform],
+    CALCULATE(
+        [Engagement by Platform],
+        ALL(vw_SocialAnalytics[PlatformName])
+    ),
+    0
+)
+
+16.Engagement Trend =
+IF(
+    [Engagement Today] > [Engagement Yesterday],
+    "Up ▲",
+    IF(
+        [Engagement Today] < [Engagement Yesterday],
+        "Down ▼",
+        "Flat →"
+    )
+)
+
+17.High Engagement Flag =
+IF([Total Engagements] >= 10000, 1, 0)
