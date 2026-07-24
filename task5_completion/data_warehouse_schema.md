@@ -60,4 +60,4 @@
 
 ## Total Fact Records
 
-**Total Social Engagement Records:** 2682 rows
+**Total Social Engagement Records:** 3826 rows
